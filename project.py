@@ -22,31 +22,45 @@ class Customer():
         self.type = type
         self.budget = random.randint(50, 100)
     def __repr__(self):
-        return f"{self.name} like's {self.type}"
+        return f"{self.name} likes {self.type}"
         
+class Store:
+
+    def __init__(self, employees=5):
+        self.cleanliness = 100
+        self.money = 2500
+        self.employees = employees
+        self.ads_customer = 0
+        self.inventory = {
+            "boots": {"backroom": 5, "shelf": 0, "capacity": 8},
+            "casual": {"backroom": 5, "shelf": 0, "capacity": 12},
+            "formal": {"backroom": 5, "shelf": 0, "capacity": 6},
+            "sports": {"backroom": 5, "shelf": 0, "capacity": 10}
+        }
+
         
 
-def generate_customers():
+def generate_customers(store=None):
     """
-    Creates a random number of customers for the day.
+    Generates a random number of customer objects
 
     Args:
-        None
+        store(Store) - A store object
 
     Returns:
-        list: A list of Customer objects for the day.
+        list: A list of Customer objects, in other words todays customers
 
     Side Effects:
-        Creates Customer objects.
+        Creates a random number of customer objects
     """
-
+    
     todays_cust = []
     num_customers = random.randint(3, 10)
-    
+    if store is not None:
+        num_customers += store.customer_bonus
+
     for i in range(num_customers):
-        cust_type = "" 
         random_type = random.randint(1, 4)
-        
         if random_type == 1:
             cust_type = "Formal"
         elif random_type == 2:
@@ -55,14 +69,10 @@ def generate_customers():
             cust_type = "Sport"
         else:
             cust_type = "Boots"
-            
-        variable_name = f"customer_{i}"
-        todays_cust.append(Customer(f"Customer {i}", cust_type))
-        
-    return todays_cust
 
-list = generate_customers()
-print(list)
+        todays_cust.append(Customer(f"Customer {i + 1}", cust_type))
+
+    return todays_cust
 
 def buy_stock(store, inventory):
     """Let the player buy shoes for the backroom until they enter 'done'.
