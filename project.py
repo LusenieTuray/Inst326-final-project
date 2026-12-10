@@ -1,4 +1,6 @@
 import random
+from argparse import ArgumentParser
+
 class Shoe:
     
     def __init__(self, name, type = ""):
@@ -293,3 +295,24 @@ def calculate_market_demand(store_prices, competitor_prices, base_demand, reputa
         updated_demand[shoe_type] = max(0, int(demand + 0.5))
 
     return updated_demand
+
+def parse_args(arglist):
+    """ Parse command-line arguments.
+    
+    Expect three mandatory arguments:
+        - store_name: the name that the user chooses for the store
+        - shoe_pref: the user's prefered shoe store
+        - difficulty: level of difficulty (Normal - Starts them off with 10 
+        shoes, easy starts them with 20 shoes, hard starts them with 5 shoes)
+        
+    Args:
+        arglist (list of str): command-line arguments.
+        
+    Returns:
+        namespace:
+    """
+    parser = ArgumentParser()
+    parser.add_argument("store_name", help="name of the shoe store")
+    parser.add_argument("shoe_pref", help="preferred shoe store")
+    parser.add_argument("difficulty", help="game level of difficulty")
+    return parser.parse_args(arglist)
