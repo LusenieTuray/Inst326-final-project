@@ -173,13 +173,13 @@ def big_decisions(store, hire, hire_cost, ad_cost, emp_needed):
     attract more customers.
     
     Args:
-        store (dict) - stores the amounbt of money a store has, the number of
+        store (dict): stores the amounbt of money a store has, the number of
         employees, and number of customers
-        hire (int) - provides the number of employees the plaayer wants to hire,
+        hire (int): provides the number of employees the plaayer wants to hire,
         which could be zero
-        hire_cost (int) - the cost of hiring an employee
-        ad_cost (int) - the ost of posting an advertisement
-        emp_needed (int) - the number of employees needed to keep the 
+        hire_cost (int): the cost of hiring an employee
+        ad_cost (int): the ost of posting an advertisement
+        emp_needed (int): the number of employees needed to keep the 
         store running.
 
     Returns:
@@ -190,33 +190,33 @@ def big_decisions(store, hire, hire_cost, ad_cost, emp_needed):
     """
 
     for emp in range(hire):
-        if store["money"] < hire_cost:
+        if store.money < hire_cost:
             print(f"You hired {emp+1} employee(s). You need more money to hire "
                   "another employee.")
             break
         else:
-            store["money"] -= hire_cost
-            store["num_employees"] += 1
+            store.money -= hire_cost
+            store.employees += 1
     
-    print(f"Money remaining: ${store["money"]}\nEmployees: "
-          f"{store["num_employees"]}\nCustomers: {store["num_customers"]}")
+    print(f"Money remaining: ${store.money}\nEmployees: "
+          f"{store.employees}\nCustomers: {store.ads_customer}")
     
     ad_choice = input(f"You can post an ad for ${ad_cost}. Would you like to?"
                       "(yes/no)")
     if ad_choice == "yes":
-        if store["money"] < ad_cost:
-            print(f"You need an additional ${ad_cost - store["money"]} to post "
+        if store.money < ad_cost:
+            print(f"You need an additional ${ad_cost - store.money} to post "
                   f"an advertisement.")
         else:
-            store["money"] -= ad_cost
-            store["num_customers"] += random.randint(2, 10)
+            store.money -= ad_cost
+            store.ads_customer += generate_customers(store)
             print("Your advertisement post attracted more customers.")
     
-    if store["num_employees"] < emp_needed:
+    if store.employees < emp_needed:
         print("Your store could still use more employees.")
         
-    print(f"Money remaining: ${store["money"]}\nEmployees: "
-          f"{store["num_employees"]}\nCustomers: {store["num_customers"]}")
+    print(f"Money remaining: ${store.money}\nEmployees: "
+          f"{store.employees}\nCustomers: {store.ads_customer}")
     
     
 fake_store = {
@@ -229,8 +229,6 @@ result = maintain_store(fake_inventory, 15, 55)
 print(result)
 print(fake_inventory)
 
-big_decisions(fake_store, 6, 400, 300, 5)
-big_decisions(fake_store, 6, 400, 100, 5)
 
 
 
@@ -319,10 +317,12 @@ def parse_args(arglist):
         arglist (list of str): command-line arguments.
         
     Returns:
-        namespace:
+        namespace: parsed arguments as a namespace.
     """
     parser = ArgumentParser()
     parser.add_argument("store_name", help="name of the shoe store")
     parser.add_argument("shoe_pref", help="preferred shoe store")
-    parser.add_argument("difficulty", help="game level of difficulty")
+    parser.add_argument("difficulty", type= str.lower, 
+                        choices=["easy", "normal", "hard"], 
+                        help="game level of difficulty")
     return parser.parse_args(arglist)
