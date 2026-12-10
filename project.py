@@ -304,6 +304,21 @@ def calculate_market_demand(store_prices, competitor_prices, base_demand, reputa
 
     return updated_demand
 
+def employee_wages(store, wage=40):
+    if wage < 0:
+        raise ValueError("The wage must be a positive number")
+    
+    total_deduction = wage * store.employees
+    
+    if store.money < total_deduction:
+        print(f"You need ${total_deduction} to pay all of your employees.")
+        return False
+    
+    store.money -= total_deduction
+    
+    print(f"Payroll: ${total_deduction}\nMoney remaining: ${store.money}")
+    return True
+
 def parse_args(arglist):
     """ Parse command-line arguments.
     
