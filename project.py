@@ -76,14 +76,14 @@ def generate_customers(store=None):
 
     return todays_cust
 
-def buy_stock(store, inventory):
+def buy_stock(store):
     """Let the player buy shoes for the backroom until they enter 'done'.
 
     Each purchase reduces the money available for the next one.
 
     Args:
-        store (dict): Store information containing the current money balance.
-        inventory (dict): Shoe types mapped to their stock counts.
+        store (Store): The store object containing its money and inventory
+       
 
     Returns:
         None.
@@ -95,7 +95,7 @@ def buy_stock(store, inventory):
     costs = {"formal": 45, "casual": 40, "sports": 55, "boots": 35}
 
     while True:
-        print(f"Money left: ${store['money']}")
+        print(f"Money left: ${store.money}")
         shoe_type = input("Buy formal, casual, sports, boots, or done: ")
 
         if shoe_type == "done":
@@ -104,9 +104,9 @@ def buy_stock(store, inventory):
         quantity = int(input("How many pairs? "))
         total_cost = costs[shoe_type] * quantity
 
-        if store["money"] >= total_cost:
-            store["money"] -= total_cost
-            inventory[shoe_type]["backroom"] += quantity
+        if store.money >= total_cost:
+            store.money -= total_cost
+            store.inventory[shoe_type]["backroom"] += quantity
         else:
             print("You don't have enough money for that purchase.")
     
@@ -218,20 +218,22 @@ def big_decisions(store, hire, hire_cost, ad_cost, emp_needed):
     print(f"Money remaining: ${store.money}\nEmployees: "
           f"{store.employees}\nCustomers: {store.ads_customer}")
     
-    
-fake_store = {
-    "money" : 2500,
-    "num_employees" : 5,
-    "num_customers" : 15
-}
-buy_stock(fake_store, fake_inventory)
-result = maintain_store(fake_inventory, 15, 55)
-print(result)
-print(fake_inventory)
+def main():
+    store = Store()
+    buy_stock(store)
+    result = maintain_store(store.inventory, 15, store.cleanliness)
+    print(result)
+    print(store.inventory)
 
+    paid = employee_wages(store)
 
+    if paid == False:
+        can_continue = handle_unpaid_wages(store)
 
+        if can_continue == False:
+            return
 
+        employee_wages(store)
 
 # Function by Lusenie Turay
 def calculate_market_demand(store_prices, competitor_prices, base_demand, reputation):
@@ -319,6 +321,31 @@ def employee_wages(store, wage=40):
     print(f"Payroll: ${total_deduction}\nMoney remaining: ${store.money}")
     return True
 
+def handle_unpaid_wages(store, wage=40):
+    """Let the player fire employees or declare bankruptcy.
+
+    Args:
+        store (Store): The store with its money and employee count.
+        wage (int): Payment per employee.
+
+    Returns:
+        bool: False for bankruptcy, True when payroll becomes affordable.
+
+    Side effects:
+        May reduce store.employees.
+    """
+    while store.money < wage * store.employees:
+        choice = input("Can't afford payroll. Enter 'fire' or 'bankrupt': ")
+
+        if choice == "bankrupt":
+            print("You filed for bankruptcy. Game over.")
+            return False
+        elif choice == "fire" and store.employees > 0:
+            store.employees -= 1
+            print(f"Employees remaining: {store.employees}")
+
+    return True
+
 def parse_args(arglist):
     """ Parse command-line arguments.
     
@@ -341,3 +368,4 @@ def parse_args(arglist):
                         choices=["easy", "normal", "hard"], 
                         help="game level of difficulty")
     return parser.parse_args(arglist)
+main()
