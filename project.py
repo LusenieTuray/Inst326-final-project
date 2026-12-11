@@ -1,7 +1,8 @@
 import random
 from argparse import ArgumentParser
 from market_rules import (PRICE_HIGH_RATIO, PRICE_LOW_RATIO, HIGH_PRICE_DROP, 
-LOW_PRICE_BOOST, GOOD_REPUTATION, BAD_REPUTATION, GOOD_REPUTATION_BOOST, BAD_REPUTATION_DROP )
+LOW_PRICE_BOOST, GOOD_REPUTATION, BAD_REPUTATION, GOOD_REPUTATION_BOOST, 
+BAD_REPUTATION_DROP )
 
 class Shoe:
     
@@ -44,7 +45,7 @@ class Store:
 
         
 
-def generate_customers(store=None):
+def generate_customers(store=None, cust1=2, cust2=4):
     """
     Generates a random number of customer objects
 
@@ -59,9 +60,9 @@ def generate_customers(store=None):
     """
     
     todays_cust = []
-    num_customers = random.randint(3, 10)
+    num_customers = random.randint(cust1, cust2)
     if store is not None:
-        num_customers += store.customer_bonus
+        num_customers += store.ads_customer
 
     for i in range(num_customers):
         random_type = random.randint(1, 4)
@@ -98,7 +99,10 @@ def buy_stock(store):
 
     while True:
         print(f"Money left: ${store.money}")
-        shoe_type = input("Buy formal, casual, sports, boots, or done: ")
+        shoe_type = input("\n Would you like to buy shoes? Or sell?\n"
+                          "\n ---------------------------------------"
+                          "\nformal - $45 \ncasual - $40 \nsports - $55 \n"
+                          "boots - $35 \nType done to finish the day. ")
 
         if shoe_type == "done":
             break
@@ -211,7 +215,8 @@ def big_decisions(store, hire, hire_cost, ad_cost, emp_needed):
                   f"an advertisement.")
         else:
             store.money -= ad_cost
-            store.ads_customer += generate_customers(store)
+            additional_customers = random.randint(2, 3)
+            store.ads_customer += additional_customers
             print("Your advertisement post attracted more customers.")
     
     if store.employees < emp_needed:
@@ -220,24 +225,7 @@ def big_decisions(store, hire, hire_cost, ad_cost, emp_needed):
     print(f"Money remaining: ${store.money}\nEmployees: "
           f"{store.employees}\nCustomers: {store.ads_customer}")
     
-def main():
-    store = Store()
-    buy_stock(store)
-    result = maintain_store(store.inventory, 15, store.cleanliness)
-    print(result)
-    print(store.inventory)
 
-    paid = employee_wages(store)
-
-    if paid == False:
-        can_continue = handle_unpaid_wages(store)
-
-        if can_continue == False:
-            return
-
-        employee_wages(store)
-
-# Function by Lusenie Turay
 # Function by Lusenie Turay
 def calculate_market_demand(store_prices, competitor_prices, base_demand, reputation):
     """
@@ -312,28 +300,14 @@ def sales_summary(total_sold):
     
 
 def employee_wages(store, wage=40):
-    """ Pay every employee at the end of the day.
-    
-    Args:
-        store (Store): the store the employees belong to
-        wage (int): the amount paid to each employee
-        
-    Returns:
-        bool: returns true if all mployees wee paid, false otherwise
-        
-    Side effects: 
-        Deducts payroll from the store money attribute and prints
-        a summary.
-    """
     if wage < 0:
         raise ValueError("The wage must be a positive number")
     
     total_deduction = wage * store.employees
     
     if store.money < total_deduction:
-        print(f"You need ${total_deduction} to pay all of your employees.")
+        handle_unpaid_wages(store)
         return False
-    
     store.money -= total_deduction
     
     print(f"Payroll: ${total_deduction}\nMoney remaining: ${store.money}")
@@ -386,6 +360,61 @@ def parse_args(arglist):
                         choices=["easy", "normal", "hard"], 
                         help="game level of difficulty")
     return parser.parse_args(arglist)
-#if __name__ == "__main__":
-    main()
+
+# Function by Lusenie Turay
+def main():
+    store = Store()
+    buy_stock(store)
+    result = maintain_store(store.inventory, 15, store.cleanliness)
+    print(result)
+    print(store.inventory)
+
+    paid = employee_wages(store)
+
+    if paid == False:
+        can_continue = handle_unpaid_wages(store)
+
+        if can_continue == False:
+            return
+
+        employee_wages(store)
+
+
+if __name__ == "__main__":
+    day = 0
+    employees = int(input("How many employees would you like to start with? "))
+    store = Store(employees)
+    print("\n--- Welcome to your shoe store! ---")
+
+    while store.money > 500:
+        day += 1
+        print(f"\nDay: {day}")
+        for customer in generate_customers(store):
+            print(customer)
+
+        buy_stock(store)
+        cleaning_mins = int(input("\nHow many minutes will you clean? "))
+
+        result = maintain_store(store.inventory, cleaning_mins, 
+                                store.cleanliness)
+
+        store.cleanliness = result["cleanliness"]
+        print("\nStore maintenance results:")
+        print(result)
+        print("\nCurrent inventory:")
+        for shoe, stock in store.inventory.items():
+            print(f"{shoe}: {stock}")
+
+        hire = int(
+            input("\nHow many additional employees would you like to hire? "))
+
+        big_decisions(store, hire, 400, 300, 5)
+
+        paid = employee_wages(store)
+        if paid == False:
+            break
+
+        print("\n--- End of day ---")
+        print(f"Money: ${store.money}")
+        print(f"Employees: {store.employees}")
     
