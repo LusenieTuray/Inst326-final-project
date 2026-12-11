@@ -28,6 +28,122 @@ class Customer():
     def __repr__(self):
         return f"{self.name} likes {self.type}"
         
+    def save_day_report(store, day, sold, revenue, filename="store_history.json"):
+            """Save today's results to a JSON history file and return game totals.
+
+    Day 1 starts a new history.
+
+    Args:
+        store (Store): The store at the end of the day.
+        day (int): Current day number.
+        sold (dict): Pairs sold per type today.
+        revenue (int): Money earned today.
+        filename (str): Path of the history file.
+
+    Returns:
+        dict: total_sold, total_revenue, days_played, and money_change.
+
+    Side effects:
+        Reads and rewrites the history file.
+    """
+        history = []
+        if day > 1:
+            try:
+                with open(filename, "r", encoding="utf-8") as file:
+                    history = json.load(file)
+            except (FileNotFoundError, json.JSONDecodeError):
+                history = []
+    
+        history.append({
+            "day": day,
+            "money": store.money,
+            "revenue": revenue,
+            "sold": sold,
+            "employees": store.employees,
+            "cleanliness": store.cleanliness,
+        })
+    
+        with open(filename, "w", encoding="utf-8") as file:
+            json.dump(history, file, indent=2)
+    
+        total_sold = {key: sum(record["sold"].get(key, 0) for record in history)
+                      for key in sold}
+        previous_money = history[-2]["money"] if len(history) > 1 else 2500
+        return {
+            "total_sold": total_sold,
+            "total_revenue": sum(record["revenue"] for record in history),
+            "days_played": len(history),
+            "money_change": store.money - previous_money,
+        }
+def sell_to_customers(store, customers, served_per_employee=3, mess_per_customer=3):
+        """Sell shelf stock to today's customers.
+
+    Staff can help employees * served_per_employee customers, richest
+    first; the rest walk out. Each customer buys their preferred type if
+    it's in stock and affordable. Otherwise, with a chance equal to store
+    cleanliness, they buy the affordable in-stock type closest to their
+    budget.
+
+    Args:
+        store (Store): The store making the sales.
+        customers (list of Customer): Today's customers.
+        served_per_employee (int): Customers each employee can help.
+        mess_per_customer (int): Cleanliness lost per customer served.
+
+    Returns:
+        tuple: (sold, revenue, walkouts) - pairs sold per type (dict),
+            money earned (int), and customers who left (int).
+
+    Side effects:
+        Updates shelf stock, store.money, and store.cleanliness; prints sales.
+    """
+
+    prices = {key: Shoe("", cust_type).price
+              for cust_type, key in TYPE_TO_KEY.items()}
+    inventory = store.inventory
+    sold = {key: 0 for key in inventory}
+    revenue = 0
+
+    capacity = store.employees * served_per_employee
+    queue = sorted(customers, key=lambda cust: cust.budget, reverse=True)
+    served = queue[:capacity]
+    walkouts = len(queue) - len(served)
+    if walkouts:
+        print(f"{walkouts} customer(s) left because no one was free to "
+              "help them.")
+
+    for customer in served:
+        wanted = TYPE_TO_KEY[customer.type]
+        choice = None
+
+        if (inventory[wanted]["shelf"] > 0
+                and prices[wanted] <= customer.budget):
+            choice = wanted
+        elif random.randint(1, 100) <= store.cleanliness:
+            substitutes = [key for key in inventory
+                           if key != wanted
+                           and inventory[key]["shelf"] > 0
+                           and prices[key] <= customer.budget]
+            if substitutes:
+                choice = min(substitutes,
+                             key=lambda key: customer.budget - prices[key])
+
+        if choice is None:
+            walkouts += 1
+            print(f"{customer.name} (budget ${customer.budget}) left "
+                  "without buying.")
+            continue
+
+        inventory[choice]["shelf"] -= 1
+        sold[choice] += 1
+        revenue += prices[choice]
+        note = "" if choice == wanted else f" instead of {wanted}"
+        print(f"{customer.name} bought {choice}{note} for ${prices[choice]}.")
+
+    store.money += revenue
+    store.cleanliness = max(0, store.cleanliness
+                            - mess_per_customer * len(served))
+    return sold, revenue, walkouts
 class Store:
 
     def __init__(self, employees=5):
