@@ -1,4 +1,5 @@
 from project import calculate_market_demand
+from project import sales_summary
 
 
 # Test 
@@ -35,4 +36,19 @@ assert result == {
     "casual": 13
 }
 print("Test  passed!")
+
+
+
+assert sales_summary({"sports": 5, "boots": 5, "formal": 2, "casual": 0}) == (["sports", "boots"], ["formal"])
+
+# Nothing sold
+assert sales_summary({"sports": 0, "boots": 0, "formal": 0, "casual": 0}) == ([], [])
+
+# Only one shoe sold, so no worst
+assert sales_summary({"sports": 4, "boots": 0, "formal": 0, "casual": 0}) == (["sports"], [])
+
+# Everyone sold the same amount, so no worst
+assert sales_summary({"sports": 3, "boots": 3, "formal": 3, "casual": 3}) == (["sports", "boots", "formal", "casual"], [])
+
+print("Summary tests passed!")
 

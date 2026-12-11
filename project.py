@@ -283,6 +283,32 @@ def calculate_market_demand(store_prices, competitor_prices, base_demand, reputa
         
     return demand
 
+def sales_summary(total_sold):
+    """
+    Args:
+        total_sold (dict): Shoe type to total pairs sold during the game.
+
+    Returns:
+        tuple: (best, worst), each a list of shoe types.
+            - Nothing sold: ([], []).
+            - Only one shoe type sold, or every shoe sold the same amount:
+              worst is [].
+            - Tied for best: every tied shoe is in best.
+
+    Side effects:
+        None.
+
+    """
+    sold = {shoe: count for shoe, count in total_sold.items() if count > 0}
+    if not sold:
+        return [], []
+
+    most = max(sold.values())
+    least = min(sold.values())
+
+    best = [shoe for shoe in sold if sold[shoe] == most]
+    worst = [] if most == least else [shoe for shoe in sold if sold[shoe] == least]
+    return best, worst
     
 
 def employee_wages(store, wage=40):
@@ -347,4 +373,6 @@ def parse_args(arglist):
                         choices=["easy", "normal", "hard"], 
                         help="game level of difficulty")
     return parser.parse_args(arglist)
-main()
+#if __name__ == "__main__":
+    main()
+    
