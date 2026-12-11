@@ -289,12 +289,15 @@ def sell_shoes(store, shoe_type, difficulty):
         
         if difficulty == "hard":
             store.money += (costs[shoe_type]) * 1.5
+            print(f"\nYou made ${int(costs[shoe_type] * 1.5)}. ")
             earnings = (costs[shoe_type]) * 1.5
         elif difficulty == "normal":
             store.money += costs[shoe_type] * 2.2
+            print(f"\nYou made ${int(costs[shoe_type] * 2)}. ")
             earnings = (costs[shoe_type]) * 2.2
         else:
             store.money += costs[shoe_type] * 3
+            print(f"\nYou made ${int(costs[shoe_type] * 3)}. ")
             earnings = (costs[shoe_type]) * 3
         
         store.cleanliness -= 15
