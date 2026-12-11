@@ -1,21 +1,4 @@
-
-import ast
-
-
-with open("project.py", "r") as file:
-    code = file.read()
-
-tree = ast.parse(code)
-
-for item in tree.body:
-    if isinstance(item, ast.FunctionDef):
-        if item.name == "calculate_market_demand":
-            function_code = ast.Module(body=[item], type_ignores=[])
-            exec(compile(function_code, "projects.py", "exec"))
-            break
-else:
-    raise ValueError("Market demand function was not found.")
-
+from project import calculate_market_demand
 
 
 # Test 

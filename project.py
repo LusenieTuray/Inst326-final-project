@@ -1,5 +1,7 @@
 import random
 from argparse import ArgumentParser
+from market_rules import (PRICE_HIGH_RATIO, PRICE_LOW_RATIO, HIGH_PRICE_DROP, 
+LOW_PRICE_BOOST, GOOD_REPUTATION, BAD_REPUTATION, GOOD_REPUTATION_BOOST, BAD_REPUTATION_DROP )
 
 class Shoe:
     
@@ -236,75 +238,52 @@ def main():
         employee_wages(store)
 
 # Function by Lusenie Turay
+# Function by Lusenie Turay
 def calculate_market_demand(store_prices, competitor_prices, base_demand, reputation):
-
     """
-    Calculates shoe demand based on competitor prices and store reputation.
-
     Args:
-        store_prices (dict): Our store's shoe prices.
-        competitor_prices (dict): Other stores' shoe prices.
-        base_demand (dict): Starting demand for each shoe type.
+        store_prices (dict): Shoe type to our price.
+        competitor_prices (dict): Shoe type to the competitor's price. Same keys.
+        base_demand (dict): Shoe type to starting demand (whole number). Same keys.
         reputation (int): Store reputation from 0 to 100.
-
+        
     Returns:
-        dict: The updated demand for each shoe type.
+        dict: Shoe type to today's demand, as a whole number.
 
     Raises:
-        ValueError: If the inputs are invalid.
+        ValueError: If reputation is not between 0 and 100.
 
-    Side Effects:
+    Side effects:
         None.
     """
+    if not 0 <= reputation <= 100:
+        raise ValueError("Repuation must be between 0 and 100. ")
 
-    if (not isinstance(reputation, int)
-            or isinstance(reputation, bool)
-            or not 0 <= reputation <= 100):
-        raise ValueError("The Store's reputation must be between 0 and 100.")
+    # Reputation changes demand for every shoe
+    if reputation >= GOOD_REPUTATION:
+        rep_factor = GOOD_REPUTATION_BOOST
+    elif reputation < BAD_REPUTATION:
+        rep_factor = BAD_REPUTATION_DROP
+    else:
+        rep_factor = 1.0
 
-    if (store_prices.keys() != competitor_prices.keys()
-            or store_prices.keys() != base_demand.keys()):
-        raise ValueError("All dictionaries must have the same shoe types.")
+    demand = {}
+    for shoe in base_demand:
+        # Compare our price to the competitor's to see if we're too high or too low.
+        ratio = store_prices[shoe] / competitor_prices[shoe]
+        if ratio > PRICE_HIGH_RATIO:
+            price_factor = HIGH_PRICE_DROP
+        elif ratio < PRICE_LOW_RATIO:
+            price_factor = LOW_PRICE_BOOST
+        else:
+            price_factor = 1.0
 
-    updated_demand = {}
+        # Multiply everything together. Adding 0.5 then using int() rounds to the nearest whole number.
+        demand[shoe] = int(base_demand[shoe] * price_factor * rep_factor + 0.5)
+        
+    return demand
 
-    for shoe_type in store_prices:
-        our_price = store_prices[shoe_type]
-        competitor_price = competitor_prices[shoe_type]
-        demand = base_demand[shoe_type]
-
-        if (not isinstance(our_price, (int, float))
-                or isinstance(our_price, bool)
-                or not 0 < our_price < float("inf")):
-            raise ValueError("Your shoe prices must be positive numbers.")
-
-        if (not isinstance(competitor_price, (int, float))
-                or isinstance(competitor_price, bool)
-                or not 0 < competitor_price < float("inf")):
-            raise ValueError("Competitorshoe prices must be positive numbers.")
-
-        if (not isinstance(demand, int)
-                or isinstance(demand, bool) or demand < 0):
-            raise ValueError("Base demand must be a nonnegative integer.")
-
-        # Compare our prices with  other company etitor prices
-        price_ratio = our_price / competitor_price
-
-        if price_ratio > 1.10:
-            demand = demand * 0.80
-        elif price_ratio < 0.90:
-            demand = demand * 1.15
-
-        # Adjust demand number based on store reputation
-        if reputation >= 75:
-            demand = demand * 1.10
-        elif reputation < 40:
-            demand = demand * 0.90
-
-        # Round demand number to a whole number
-        updated_demand[shoe_type] = max(0, int(demand + 0.5))
-
-    return updated_demand
+    
 
 def employee_wages(store, wage=40):
     if wage < 0:
