@@ -228,19 +228,21 @@ def sales_summary(total_sold):
 def employee_wages(store, wage=40):
     if wage < 0:
         raise ValueError("The wage must be a positive number")
-    
+
+    if store.money < wage * store.employees:
+        can_continue = handle_unpaid_wages(store, wage)
+
+        if can_continue == False:
+            return False
+
     total_deduction = wage * store.employees
-    
-    if store.money < total_deduction:
-        handle_unpaid_wages(store)
-        return False
     store.money -= total_deduction
-    
+
     print(f"Payroll: ${total_deduction}\nMoney remaining: ${store.money}")
     return True
 
 def handle_unpaid_wages(store, wage=40):
-    """Let the player fire employees or declare bankruptcy.
+    """Calculate the minimum layoffs and let the player fire or go bankrupt.
 
     Args:
         store (Store): The store with its money and employee count.
@@ -250,10 +252,21 @@ def handle_unpaid_wages(store, wage=40):
         bool: False for bankruptcy, True when payroll becomes affordable.
 
     Side effects:
-        May reduce store.employees.
+        Prints the payroll shortage and minimum employees to fire.
+        May reduce store.employees based on the player's choices.
     """
     while store.money < wage * store.employees:
-        choice = input("Can't afford payroll. Enter 'fire' or 'bankrupt': ")
+        employees_to_fire = 0
+
+        while store.money < wage * (store.employees - employees_to_fire):
+            employees_to_fire += 1
+
+        print(f"You need ${wage * store.employees - store.money:.2f} "
+              "more for payroll.")
+        print(f"You must fire at least {employees_to_fire} employee(s) "
+              "to afford payroll.")
+
+        choice = input("Enter 'fire' or 'bankrupt': ").strip().lower()
 
         if choice == "bankrupt":
             print("You filed for bankruptcy. Game over.")
@@ -276,8 +289,13 @@ def sell_shoes(store, shoe_type, difficulty):
         earnings(int) - The amount of money made for that current transaction
     """
     
-    if store.inventory[shoe_type]["backroom"] > 0:
-        store.inventory[shoe_type]["backroom"] -= 1
+    stock = store.inventory[shoe_type]
+
+    if stock["shelf"] + stock["backroom"] > 0:
+        if stock["shelf"] > 0:
+            stock["shelf"] -= 1
+        else:
+            stock["backroom"] -= 1
         
         if difficulty == "hard":
             store.money += (costs[shoe_type]) * 1.5
@@ -424,7 +442,7 @@ def main():
 
         print(f"\nDay: {day}")
 
-        todays_cust.clear
+        todays_cust.clear()
         generate_customers(store)
                 
         while actions > 0:
@@ -465,7 +483,7 @@ def main():
                 print("\nStore maintenance results:")
                 print(f"{result} \n")
                 
-        todays_cust.clear
+        todays_cust.clear()
 
         print("\nCurrent inventory:")
 
@@ -478,6 +496,9 @@ def main():
 
         big_decisions(store, hire, 400, 300, 5)
 
+        for shoe in daily_sold:
+            total_sold[shoe] += daily_sold[shoe]
+
         paid = employee_wages(store)
 
         if paid == False:
@@ -488,14 +509,13 @@ def main():
 
         if save_choice == "yes":
             report = save_day_report(store, day, daily_sold, daily_revenue)
-            total_sold = report["total_sold"]
             print("Report saved successfully.")
 
         print("\n--- End of day ---")
         print(f"Money: ${store.money}")
         print(f"Employees: {store.employees}")
         
-        print_summary(total_sold, won=not bankrupt)
+    print_summary(total_sold, won=not bankrupt)
 
 
 if __name__ == "__main__":
