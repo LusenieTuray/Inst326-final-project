@@ -1,8 +1,7 @@
 import random
 from argparse import ArgumentParser
 from market_rules import (PRICE_HIGH_RATIO, PRICE_LOW_RATIO, HIGH_PRICE_DROP, 
-LOW_PRICE_BOOST, GOOD_REPUTATION, BAD_REPUTATION, GOOD_REPUTATION_BOOST, 
-BAD_REPUTATION_DROP )
+LOW_PRICE_BOOST, GOOD_REPUTATION, BAD_REPUTATION, GOOD_REPUTATION_BOOST, BAD_REPUTATION_DROP,COMPETITOR_PRICES, BASE_DEMAND, STARTING_PRICES, STARTING_REPUTATION)
 
 class Shoe:
     
@@ -36,6 +35,8 @@ class Store:
         self.money = 2500
         self.employees = employees
         self.ads_customer = 0
+        self.prices = dict(STARTING_PRICES)
+        self.reputation = STARTING_REPUTATION
         self.inventory = {
             "boots": {"backroom": 5, "shelf": 0, "capacity": 8},
             "casual": {"backroom": 5, "shelf": 0, "capacity": 12},
@@ -379,6 +380,32 @@ def main():
 
         employee_wages(store)
 
+def print_summary(total_sold, won):
+    """Print the best and worst selling shoes at the end of the game.
+
+    Args:
+        total_sold (dict): Shoe type to total pairs sold during the game.
+        won (bool): True if the player finished with money, False if bankrupt.
+
+    Returns:
+        None.
+
+    Side effects:
+        Prints the ending message.
+    """
+    best, worst = sales_summary(total_sold)
+
+    if not best:
+        print("No shoes sold this game.")
+        return
+
+    if won:
+        print("You retired!")
+    else:
+        print("Game over.")
+    print(f"Best seller: {' and '.join(best)}")
+    if worst:
+        print(f"Worst seller: {' and '.join(worst)}")
 
 if __name__ == "__main__":
     day = 0
