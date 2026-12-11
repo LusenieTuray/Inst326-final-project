@@ -55,14 +55,9 @@ def generate_customers(store=None, cust1=3, cust2=4):
 
     for i in range(num_customers):
         random_type = random.randint(1, 4)
-        if random_type == 1:
-            cust_type = "Formal"
-        elif random_type == 2:
-            cust_type = "Casual"
-        elif random_type == 3:
-            cust_type = "Sport"
-        else:
-            cust_type = "Boots"
+        cust_type = ("Formal" if random_type == 1 else "Casual" if 
+                     random_type == 2 else "Sport" if 
+                     random_type == 3 else "Boots")
 
         todays_cust.append(Customer(f"Customer {i + 1}", cust_type))
 
