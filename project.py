@@ -3,12 +3,23 @@ from argparse import ArgumentParser
 import json
             
 class Customer():
+    """
+    Created by Nevan Vando
+    Creates a person that has a name and preferred shoe type
+    """
     
     def __init__(self, name, type): 
         self.name = name
         self.type = type
         self.budget = random.randint(50, 100)
     def __str__(self):
+        """
+        Created by: Nevan Vando
+        Skill: Magic method other than __init__
+        
+        Properly formats the print() function for customer objects
+        """
+        
         return f"{self.name} likes {self.type}"
         
 class Store:
@@ -34,6 +45,9 @@ class Store:
 
 def generate_customers(store=None, cust1=3, cust2=4):
     """
+    Created by Nevan Vando
+    Skill: Conditional Expression
+    
     Generates a random number of customer objects
 
     Args:
@@ -279,6 +293,9 @@ def handle_unpaid_wages(store, wage=40):
 
 def sell_shoes(store, shoe_type, difficulty):
     """
+    Created by Nevan Vando
+    Skill: f strings containing expressions
+    
     Updates the selling value of each shoe based on the difficulty selected
     in parse_args
     
@@ -289,13 +306,8 @@ def sell_shoes(store, shoe_type, difficulty):
         earnings(int) - The amount of money made for that current transaction
     """
     
-    stock = store.inventory[shoe_type]
-
-    if stock["shelf"] + stock["backroom"] > 0:
-        if stock["shelf"] > 0:
-            stock["shelf"] -= 1
-        else:
-            stock["backroom"] -= 1
+    if store.inventory[shoe_type]["backroom"] > 0:
+        store.inventory[shoe_type]["backroom"] -= 1
         
         if difficulty == "hard":
             store.money += (costs[shoe_type]) * 1.5
