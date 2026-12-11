@@ -165,12 +165,6 @@ def maintain_store(inventory, cleaning_mins, cleanliness):
         "pairs_stocked": pairs_stocked,
     }
 
-fake_inventory = {
-    "sports": {"backroom": 12, "shelf": 3, "capacity": 10},
-    "boots": {"backroom": 2, "shelf": 1, "capacity": 8},
-    "formal": {"backroom": 0, "shelf":6, "capacity": 6},
-    "casual": {"backroom": 20, "shelf": 0, "capacity": 12},
-}
 
 
 
@@ -227,7 +221,7 @@ def big_decisions(store, hire, hire_cost, ad_cost, emp_needed):
           f"{store.employees}\nCustomers: {store.ads_customer}")
     
 
-# Function by Lusenie Turay
+
 def calculate_market_demand(store_prices, competitor_prices, base_demand, reputation):
     """
     Args:
@@ -246,7 +240,7 @@ def calculate_market_demand(store_prices, competitor_prices, base_demand, reputa
         None.
     """
     if not 0 <= reputation <= 100:
-        raise ValueError("Repuation must be between 0 and 100. ")
+        raise ValueError("Reputaion must be between 0 and 100. ")
 
     # Reputation changes demand for every shoe
     if reputation >= GOOD_REPUTATION:
@@ -362,7 +356,7 @@ def parse_args(arglist):
                         help="game level of difficulty")
     return parser.parse_args(arglist)
 
-# Function by Lusenie Turay
+
 def main():
     store = Store()
     buy_stock(store)
@@ -407,10 +401,14 @@ def print_summary(total_sold, won):
     if worst:
         print(f"Worst seller: {' and '.join(worst)}")
 
+        
+        
 if __name__ == "__main__":
     day = 0
     employees = int(input("How many employees would you like to start with? "))
     store = Store(employees)
+    total_sold = {shoe: 0 for shoe in store.inventory}   # NEW - permanent: tracks sales for the summary
+    bankrupt = False                                      # NEW - permanent: remembers how the game ended
     print("\n--- Welcome to your shoe store! ---")
 
     while store.money > 500:
@@ -422,7 +420,7 @@ if __name__ == "__main__":
         buy_stock(store)
         cleaning_mins = int(input("\nHow many minutes will you clean? "))
 
-        result = maintain_store(store.inventory, cleaning_mins, 
+        result = maintain_store(store.inventory, cleaning_mins,
                                 store.cleanliness)
 
         store.cleanliness = result["cleanliness"]
@@ -432,6 +430,15 @@ if __name__ == "__main__":
         for shoe, stock in store.inventory.items():
             print(f"{shoe}: {stock}")
 
+        print("\n--- Set today's prices ---")                
+        for shoe in store.prices:                           
+            answer = input(f"Price for {shoe} (now ${store.prices[shoe]}), Enter to keep: ")  
+            if answer:                                        
+                store.prices[shoe] = int(answer)              
+
+        demand = calculate_market_demand(store.prices, COMPETITOR_PRICES, BASE_DEMAND, store.reputation)  
+       
+
         hire = int(
             input("\nHow many additional employees would you like to hire? "))
 
@@ -439,9 +446,11 @@ if __name__ == "__main__":
 
         paid = employee_wages(store)
         if paid == False:
+            bankrupt = True                                    
             break
 
         print("\n--- End of day ---")
         print(f"Money: ${store.money}")
         print(f"Employees: {store.employees}")
-    
+
+    print_summary(total_sold, won=not bankrupt)               
