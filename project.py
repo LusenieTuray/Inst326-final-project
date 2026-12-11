@@ -32,9 +32,6 @@ class Store:
 
         self.reputation = 50
 
-costs = {"formal": 45, "casual": 40, "sports": 55, "boots": 35}
-todays_cust = []
-
 def generate_customers(store=None, cust1=3, cust2=4):
     """
     Generates a random number of customer objects
@@ -502,4 +499,6 @@ def main():
 
 
 if __name__ == "__main__":
+    costs = {"formal": 45, "casual": 40, "sports": 55, "boots": 35}
+    todays_cust = []
     main()
