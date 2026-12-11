@@ -8,7 +8,7 @@ class Customer():
         self.name = name
         self.type = type
         self.budget = random.randint(50, 100)
-    def __repr__(self):
+    def __str__(self):
         return f"{self.name} likes {self.type}"
         
 class Store:
