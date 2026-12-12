@@ -354,7 +354,78 @@ def print_summary(total_sold, won):
     print(f"Best seller: {' and '.join(best)}")
     if worst:
         print(f"Worst seller: {' and '.join(worst)}")
-    
+                
+def sell_to_customers(store, customers, served_per_employee=2, mess_per_customer=3):
+    """Let customers still in the store at the end of the day shop on
+    their own.
+
+    Staff can help employees * served_per_employee customers, highest
+    budget first; the rest walk out. Each customer buys their preferred
+    type if it's in stock. Otherwise, with a chance equal to store
+    cleanliness, they buy the in-stock type priced closest to the one
+    they wanted.
+
+    Args:
+        store (Store): The store making the sales.
+        customers (list of Customer): Customers who are still in the store.
+        served_per_employee (int): Customers each employee can help.
+        mess_per_customer (int): Cleanliness lost per customer served.
+
+    Returns:
+        tuple: (sold, revenue, walkouts) - pairs sold per type (dict),
+            money earned (float), and customers who left (int).
+
+    Side effects:
+        Updates stock, store.money, and store.cleanliness; prints sales.
+    """
+    type_to_key = {"Formal": "formal", "Casual": "casual",
+                   "Sport": "sports", "Boots": "boots"}
+    inventory = store.inventory
+    sold = {key: 0 for key in inventory}
+    revenue = 0
+
+    def in_stock(key):
+        return inventory[key]["shelf"] + inventory[key]["backroom"] > 0
+
+    capacity = store.employees * served_per_employee
+    queue = sorted(customers, key=lambda cust: cust.budget, reverse=True)
+    served = queue[:capacity]
+    walkouts = len(queue) - len(served)
+    if walkouts:
+        print(f"{walkouts} customer(s) left because no one was free to "
+              "help them.")
+
+    for customer in served:
+        wanted = type_to_key[customer.type]
+        choice = None
+
+        if in_stock(wanted):
+            choice = wanted
+        elif random.randint(1, 100) <= store.cleanliness:
+            substitutes = [key for key in inventory if in_stock(key)]
+            if substitutes:
+                choice = min(substitutes, key=lambda key: abs(
+                    store.prices[key] - store.prices[wanted]))
+
+        if choice is None:
+            walkouts += 1
+            print(f"{customer.name} left without buying.")
+            continue
+
+        spot = "shelf" if inventory[choice]["shelf"] > 0 else "backroom"
+        inventory[choice][spot] -= 1
+        sold[choice] += 1
+        revenue += store.prices[choice]
+        note = "" if choice == wanted else f" instead of {wanted}"
+        print(f"{customer.name} bought {choice}{note} for "
+              f"${store.prices[choice]:.2f}.")
+
+    store.money += revenue
+    store.cleanliness = max(0, store.cleanliness
+                            - mess_per_customer * len(served))
+    return sold, revenue, walkouts
+                                  
+
 def save_day_report(store, day, sold, revenue, filename="store_history.json"):
     
     
@@ -468,7 +539,6 @@ def main():
             )
             
             if choice == "done":
-                todays_cust.clear()
                 break
 
             elif choice == "buy":
@@ -494,7 +564,10 @@ def main():
                 
                 print("\nStore maintenance results:")
                 print(f"{result} \n")
-                
+        sold, revenue, walkouts = sell_to_customers(store, todays_cust)
+        for shoe in sold:
+            daily_sold[shoe] += sold[shoe]
+        daily_revenue += revenue
         todays_cust.clear()
 
         print("\nCurrent inventory:")
