@@ -214,6 +214,10 @@ def big_decisions(store, hire, hire_cost, ad_cost, emp_needed):
     
 def sales_summary(total_sold):
     """
+    Author: Lusenie Turay
+
+    Techniques : dictionary comprehension, list comprehension.
+
     Args:
         total_sold (dict): Shoe type to total pairs sold during the game.
 
@@ -342,7 +346,16 @@ def sell_shoes(store, shoe_type, difficulty):
     return 0
     
 def print_summary(total_sold, won):
-    """Print the best and worst selling shoes at the end of the game.
+    """
+    Author: Lusenie Turay
+    
+    Techniques: none. 
+    
+    This is a display helper. The sales logic
+    is in sales_summary, which claims the techniques.
+
+    Techniques claimed: dictionary comprehension, list comprehension.
+
 
     Args:
         total_sold (dict): Shoe type to total pairs sold during the game.
