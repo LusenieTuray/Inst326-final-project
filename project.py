@@ -240,6 +240,19 @@ def sales_summary(total_sold):
     return best, worst
     
 def employee_wages(store, wage=40):
+    """ Pay every employee at the end of the day.
+    
+    Args:
+        store (Store): the store the employees belong to
+        wage (int): the amount paid to each employee
+        
+    Returns:
+        bool: returns true if all mployees wee paid, false otherwise
+        
+    Side effects: 
+        Deducts payroll from the store money attribute and prints
+        a summary.
+    """
     if wage < 0:
         raise ValueError("The wage must be a positive number")
 

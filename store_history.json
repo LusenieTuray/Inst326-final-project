@@ -1,0 +1,15 @@
+[
+  {
+    "day": 1,
+    "money": 2286.0,
+    "revenue": 286.0,
+    "sold": {
+      "boots": 1,
+      "casual": 1,
+      "formal": 0,
+      "sports": 1
+    },
+    "employees": 5,
+    "cleanliness": 97
+  }
+]
