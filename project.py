@@ -349,7 +349,7 @@ def print_summary(total_sold, won):
     """
     Author: Lusenie Turay
     
-    Techniques: none. 
+    Techniques: Sequence Unpacking
     
     This is a display helper. The sales logic
     is in sales_summary, which claims the techniques.
